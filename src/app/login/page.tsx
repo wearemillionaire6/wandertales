@@ -61,7 +61,8 @@ export default function DemoOne() {
           onChange={handleChange}
           onSubmit={handleSubmit}
           successMessage="🎉 Account Created Successfully!"
-          animationType="checkmark"
+          animationType="personalized-emoji"
+          formValues={form}
         />
       </div>
     </main>
