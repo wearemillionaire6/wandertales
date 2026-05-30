@@ -5,6 +5,8 @@ import ScrollExpandMedia from '@/components/ui/scroll-expansion-hero';
 import { ExploreSlideshow } from '@/components/ui/ExploreSlideshow';
 import { PlaceInformation } from '@/components/ui/PlaceInformation';
 import { ImageAutoSlider } from '@/components/ui/image-auto-slider';
+import { BudgetPackages } from '@/components/ui/BudgetPackages';
+import { ExperiencesBoard } from '@/components/ui/ExperiencesBoard';
 import { useBookingStore } from '@/lib/store';
 import Image from 'next/image';
 import { ArrowUpRight, HelpCircle, RefreshCw } from 'lucide-react';
@@ -349,6 +351,20 @@ export default function HomePage() {
           {/* Place Information Section */}
           <section className="space-y-6">
             <PlaceInformation />
+          </section>
+
+          <hr className="border-neutral-200" />
+
+          {/* Budget curation Packages Section */}
+          <section className="space-y-6">
+            <BudgetPackages />
+          </section>
+
+          <hr className="border-neutral-200" />
+
+          {/* Traveler Experiences & Reviews Board Section */}
+          <section className="space-y-6">
+            <ExperiencesBoard />
           </section>
 
           <hr className="border-neutral-200" />

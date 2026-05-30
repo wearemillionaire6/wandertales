@@ -6,6 +6,7 @@ export interface BookingItem {
   timeframe: string;
   travelers: string;
   style: string;
+  budget: string;
   name: string;
   email: string;
   notes?: string;
@@ -15,8 +16,10 @@ export interface BookingItem {
 interface BookingState {
   isOpen: boolean;
   prefilledDestination: string;
+  prefilledBudget: string;
   bookings: BookingItem[];
   openModal: (destination?: string) => void;
+  openModalWithPackage: (destination: string, budget: string) => void;
   closeModal: () => void;
   loadBookings: () => void;
   addBooking: (booking: Omit<BookingItem, 'id' | 'createdAt'>) => void;
@@ -26,9 +29,11 @@ interface BookingState {
 export const useBookingStore = create<BookingState>((set) => ({
   isOpen: false,
   prefilledDestination: '',
+  prefilledBudget: '',
   bookings: [],
-  openModal: (destination = '') => set({ isOpen: true, prefilledDestination: destination }),
-  closeModal: () => set({ isOpen: false, prefilledDestination: '' }),
+  openModal: (destination = '') => set({ isOpen: true, prefilledDestination: destination, prefilledBudget: '' }),
+  openModalWithPackage: (destination, budget) => set({ isOpen: true, prefilledDestination: destination, prefilledBudget: budget }),
+  closeModal: () => set({ isOpen: false, prefilledDestination: '', prefilledBudget: '' }),
   
   loadBookings: () => {
     if (typeof window !== 'undefined') {

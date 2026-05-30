@@ -6,7 +6,7 @@ import { useBookingStore } from '@/lib/store';
 import { X, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export function BookingModal() {
-  const { isOpen, prefilledDestination, closeModal } = useBookingStore();
+  const { isOpen, prefilledDestination, prefilledBudget, closeModal } = useBookingStore();
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
 
@@ -15,6 +15,7 @@ export function BookingModal() {
     timeframe: '',
     travelers: '1',
     style: 'cultural',
+    budget: 'mid',
     name: '',
     email: '',
     notes: '',
@@ -29,6 +30,13 @@ export function BookingModal() {
     }
   }, [prefilledDestination]);
 
+  // Prefill budget when store value changes
+  useEffect(() => {
+    if (prefilledBudget) {
+      setFormData((prev) => ({ ...prev, budget: prefilledBudget }));
+    }
+  }, [prefilledBudget]);
+
   // Reset form when modal closes or opens
   useEffect(() => {
     if (!isOpen) {
@@ -40,7 +48,7 @@ export function BookingModal() {
   }, [isOpen]);
 
   const handleNext = () => {
-    if (step < 3) setStep((s) => s + 1);
+    if (step < 4) setStep((s) => s + 1);
   };
 
   const handleBack = () => {
@@ -54,6 +62,7 @@ export function BookingModal() {
       timeframe: formData.timeframe,
       travelers: formData.travelers,
       style: formData.style,
+      budget: formData.budget,
       name: formData.name,
       email: formData.email,
       notes: formData.notes,
@@ -63,8 +72,9 @@ export function BookingModal() {
 
   const isStepValid = () => {
     if (step === 1) return formData.destination.trim() !== '' && formData.timeframe.trim() !== '';
-    if (step === 2) return formData.travelers !== '';
-    if (step === 3) return formData.name.trim() !== '' && formData.email.includes('@');
+    if (step === 2) return formData.travelers !== '' && formData.style !== '';
+    if (step === 3) return formData.budget !== '';
+    if (step === 4) return formData.name.trim() !== '' && formData.email.includes('@');
     return false;
   };
 
@@ -75,7 +85,7 @@ export function BookingModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-neutral-950/70 backdrop-blur-3xl text-white flex flex-col justify-between p-8 md:p-16"
+          className="fixed inset-0 z-50 bg-neutral-950/45 backdrop-blur-3xl text-white flex flex-col justify-between p-8 md:p-16 border border-white/10"
         >
           {/* Header */}
           <div className="flex justify-between items-center w-full max-w-5xl mx-auto">
@@ -96,7 +106,7 @@ export function BookingModal() {
               <form onSubmit={handleSubmit} className="w-full space-y-12">
                 
                 {/* Step Indicators */}
-                <div className="flex space-x-6 text-[10px] font-mono text-white/40">
+                <div className="flex flex-wrap gap-x-6 gap-y-2 text-[10px] font-mono text-white/40 border-b border-white/10 pb-4">
                   <span className={step === 1 ? "text-white font-semibold border-b border-white pb-1" : ""}>
                     01. DESTINATION
                   </span>
@@ -104,7 +114,10 @@ export function BookingModal() {
                     02. PREFERENCES
                   </span>
                   <span className={step === 3 ? "text-white font-semibold border-b border-white pb-1" : ""}>
-                    03. DETAILS
+                    03. BUDGET TIER
+                  </span>
+                  <span className={step === 4 ? "text-white font-semibold border-b border-white pb-1" : ""}>
+                    04. DETAILS
                   </span>
                 </div>
 
@@ -208,6 +221,50 @@ export function BookingModal() {
                     >
                       <div className="space-y-2">
                         <label className="text-xs uppercase tracking-[0.2em] font-mono text-white/50 block">
+                          Select Budget Range Preference
+                        </label>
+                        <div className="flex flex-col gap-4 pt-2">
+                          {[
+                            { id: 'eco', title: 'Eco / Budget Package', desc: '$500 - $1,500 range (Nomadic camps, Ryokans, local guided walks)' },
+                            { id: 'mid', title: 'Mid-Range Package', desc: '$1,500 - $4,000 range (Boutique hotels, glacier trains, scenic tours)' },
+                            { id: 'luxury', title: 'Luxury VIP Package', desc: '$4,000+ range (Helicopters, private chefs, villas, high charters)' }
+                          ].map((tier) => (
+                            <button
+                              key={tier.id}
+                              type="button"
+                              onClick={() => setFormData({ ...formData, budget: tier.id })}
+                              className={`p-4 text-left border rounded-lg transition-all ${
+                                formData.budget === tier.id
+                                  ? 'bg-white text-black border-white shadow-lg scale-[1.01]'
+                                  : 'bg-white/5 text-white border-white/10 hover:border-white/30 hover:bg-white/10'
+                              }`}
+                            >
+                              <div className="text-xs uppercase tracking-wider font-mono font-semibold">
+                                {tier.title}
+                              </div>
+                              <div className={`text-[10px] font-light mt-1 ${
+                                formData.budget === tier.id ? 'text-neutral-600' : 'text-white/60'
+                              }`}>
+                                {tier.desc}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {step === 4 && (
+                    <motion.div
+                      key="step4"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ duration: 0.3 }}
+                      className="space-y-8"
+                    >
+                      <div className="space-y-2">
+                        <label className="text-xs uppercase tracking-[0.2em] font-mono text-white/50 block">
                           Your Full Name
                         </label>
                         <input
@@ -251,7 +308,7 @@ export function BookingModal() {
                 </AnimatePresence>
 
                 {/* Wizard Controls */}
-                <div className="flex justify-between items-center pt-8">
+                <div className="flex justify-between items-center pt-8 border-t border-white/10">
                   <button
                     type="button"
                     onClick={step > 1 ? handleBack : closeModal}
@@ -260,7 +317,7 @@ export function BookingModal() {
                     <ArrowLeft className="h-4 w-4" /> Back
                   </button>
 
-                  {step < 3 ? (
+                  {step < 4 ? (
                     <button
                       type="button"
                       disabled={!isStepValid()}
@@ -292,7 +349,8 @@ export function BookingModal() {
                 <p className="text-neutral-300 font-light max-w-md mx-auto leading-relaxed">
                   Thank you, <span className="font-medium text-white">{formData.name}</span>. 
                   Our local story curators are reviewing your travel preferences for{' '}
-                  <span className="font-medium text-white">{formData.destination}</span>. 
+                  <span className="font-medium text-white">{formData.destination}</span> matching a{' '}
+                  <span className="font-medium text-white font-mono uppercase">{formData.budget}</span> budget tier. 
                   We will contact you at <span className="font-medium text-white">{formData.email}</span> within 24 hours.
                 </p>
                 <div className="pt-6">
